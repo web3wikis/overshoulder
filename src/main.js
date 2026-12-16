@@ -282,6 +282,7 @@ function showAnswer(a, photo, { say } = {}) {
   } else {
     setPhase('retake');
   }
+  state.lastSay = say || null;
   if (state.settings.voice !== false) (say ? say() : speak([caution, text].filter(Boolean).join('. ')));
 }
 
@@ -371,7 +372,7 @@ $('btn-cancel').addEventListener('click', () => { state.abort?.abort(); showLive
 $('btn-did').addEventListener('click', didIt);
 $('btn-retry').addEventListener('click', didntWork);
 $('btn-retake').addEventListener('click', () => { showLive(); });
-$('btn-say').addEventListener('click', () => speak($('instruction').textContent));
+$('btn-say').addEventListener('click', () => (state.lastSay ? state.lastSay() : speak($('instruction').textContent)));
 $('btn-end').addEventListener('click', end);
 $('btn-end2').addEventListener('click', end);
 $('btn-new').addEventListener('click', () => { end(); $('goal').value = ''; $('goal').focus(); });
