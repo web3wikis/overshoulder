@@ -36,7 +36,7 @@ Overshoulder lives on the phone that's already in your hand. You point it at the
 
 ## Try it
 
-**On your phone:** open **[web3wikis.github.io/overshoulder](https://web3wikis.github.io/overshoulder/)**, tap **Try the demo** to see it work with no key, then add a key in settings to use it for real. Add it to your home screen and it opens like an app.
+**On your phone:** open **[web3wikis.github.io/overshoulder](https://web3wikis.github.io/overshoulder/)**, tap **Try the demo** to see it work with no key, then add a key in settings to use it for real. Add it to your home screen and it opens like an app. Opened it on a computer? The page shows a code to scan with your phone.
 
 **Host your own copy** (any static host with HTTPS: GitHub Pages, Netlify, Cloudflare Pages):
 

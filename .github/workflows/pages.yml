@@ -16,7 +16,7 @@ jobs:
       - name: Collect the site
         run: |
           mkdir _site
-          cp -r index.html app.css icon.svg manifest.webmanifest sw.js src demo _site/
+          cp -r index.html app.css icon.svg manifest.webmanifest sw.js src demo vendor _site/
           mkdir -p _site/docs && cp -r docs/img _site/docs/
           rm -f _site/docs/img/demo.mp4
       - uses: actions/configure-pages@v5
