@@ -11,6 +11,8 @@ export const PROVIDERS = {
     short: 'Claude',
     blurb: 'From Anthropic. Very accurate. Pay as you go.',
     keyUrl: 'https://console.anthropic.com/settings/keys',
+    keySite: 'the Claude Console',
+    steps: ['Sign in or sign up. You add a few dollars of credit before the key works.', 'Tap Create Key, give it any name, and copy it.', 'Come back to this tab and paste it below.'],
     keyHint: 'sk-ant-…  from console.anthropic.com',
     defaultModel: 'claude-opus-5-5',
     models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
@@ -54,6 +56,8 @@ export const PROVIDERS = {
     short: 'OpenAI',
     blurb: 'The company behind ChatGPT. Pay as you go.',
     keyUrl: 'https://platform.openai.com/api-keys',
+    keySite: 'the OpenAI platform',
+    steps: ['Sign in or sign up. You add a few dollars of credit before the key works.', 'Tap Create new secret key and copy it. It is shown only once.', 'Come back to this tab and paste it below.'],
     keyHint: 'sk-…  from platform.openai.com',
     defaultModel: 'gpt-6.1-terra',
     models: ['gpt-6.1-terra', 'gpt-6-luna', 'gpt-6.2-sol'],
@@ -65,8 +69,12 @@ export const PROVIDERS = {
   gemini: {
     label: 'Google Gemini',
     short: 'Gemini',
-    blurb: 'From Google. Has a free tier, no card needed to start.',
+    blurb: 'From Google. Free plan, no card. The best free choice.',
     keyUrl: 'https://aistudio.google.com/apikey',
+    keySite: 'Google AI Studio',
+    free: true,
+    steps: ['Sign in with any Google account. No card needed.', 'Tap Create API key, then copy it.', 'Come back to this tab and paste it below.'],
+    note: 'On the free plan Google may use what you send to improve its products, so don\'t point it at passwords or bank details.',
     keyHint: 'AIza…  from aistudio.google.com',
     defaultModel: 'gemini-3.6-flash',
     models: ['gemini-3.6-flash', 'gemini-3.5-flash-lite'],
@@ -92,14 +100,50 @@ export const PROVIDERS = {
   openrouter: {
     label: 'OpenRouter (any model)',
     short: 'OpenRouter',
-    blurb: 'One key for hundreds of models.',
+    blurb: 'One key for hundreds of paid models.',
     keyUrl: 'https://openrouter.ai/keys',
+    keySite: 'OpenRouter',
+    steps: ['Sign in or sign up, then add credit for paid models.', 'Tap Create API Key, give it any name, and copy it. It is shown only once.', 'Come back to this tab and paste it below.'],
     keyHint: 'sk-or-…  from openrouter.ai',
     defaultModel: 'anthropic/claude-opus-5-5',
     models: ['anthropic/claude-opus-5-5', 'google/gemini-3.6-flash', 'qwen/qwen3-vl-235b-a22b-instruct'],
     coordMode: 'pixel',
     limits: CLAUDE_LIMITS,
     ask: (o) => openAICompatible({ ...o, baseUrl: 'https://openrouter.ai/api/v1' }),
+  },
+
+  orfree: {
+    label: 'OpenRouter free models',
+    short: 'OpenRouter free',
+    blurb: 'Free models from several makers. Daily limit, accuracy varies.',
+    keyUrl: 'https://openrouter.ai/keys',
+    keySite: 'OpenRouter',
+    free: true,
+    steps: ['Sign up free with Google, GitHub or email. No card needed.', 'Tap Create API Key, give it any name, and copy it. It is shown only once.', 'Come back to this tab and paste it below.'],
+    note: 'Free models have a daily limit, and some of their makers may keep what you send, so don\'t point it at passwords or bank details.',
+    keyHint: 'sk-or-…  from openrouter.ai',
+    defaultModel: 'openrouter/free',
+    models: ['openrouter/free'],
+    coordMode: 'pixel',
+    limits: GENERIC_LIMITS,
+    ask: (o) => openAICompatible({ ...o, baseUrl: 'https://openrouter.ai/api/v1' }),
+  },
+
+  groq: {
+    label: 'Groq',
+    short: 'Groq',
+    blurb: 'Very fast. Free plan with a daily limit, no card.',
+    keyUrl: 'https://console.groq.com/keys',
+    keySite: 'the GroqCloud console',
+    free: true,
+    steps: ['Sign up free with Google, GitHub or email. No card needed.', 'Tap Create API Key, give it any name, and copy it. It is shown only once.', 'Come back to this tab and paste it below.'],
+    note: 'Free use has a daily limit. Don\'t point it at passwords or bank details.',
+    keyHint: 'gsk_…  from console.groq.com',
+    defaultModel: 'qwen/qwen3.8-27b',
+    models: ['qwen/qwen3.8-27b'],
+    coordMode: 'pixel',
+    limits: GENERIC_LIMITS,
+    ask: (o) => openAICompatible({ ...o, baseUrl: 'https://api.groq.com/openai/v1', detail: false }),
   },
 
   custom: {
@@ -140,7 +184,7 @@ export const PROVIDERS = {
   },
 };
 
-async function openAICompatible({ system, userText, image, model, key, baseUrl, signal }) {
+async function openAICompatible({ system, userText, image, model, key, baseUrl, signal, detail = true }) {
   const res = await fetch(baseUrl.replace(/\/$/, '') + '/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) },
@@ -149,7 +193,7 @@ async function openAICompatible({ system, userText, image, model, key, baseUrl, 
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: [
-          { type: 'image_url', image_url: { url: image.dataUrl, detail: 'high' } },
+          { type: 'image_url', image_url: detail ? { url: image.dataUrl, detail: 'high' } : { url: image.dataUrl } },
           { type: 'text', text: userText },
         ] },
       ],

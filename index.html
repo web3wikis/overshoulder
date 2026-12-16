@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Overshoulder: point your phone at any screen</title>
-<meta name="description" content="Point your phone at any screen, say what you want to do, and it shows you where to tap, one step at a time. Works with Claude, GPT, Gemini or a local model.">
+<meta name="description" content="Point your phone at any screen, say what you want to do, and it shows you where to tap, one step at a time. Free with a Gemini, Groq or OpenRouter key, or use Claude, GPT or a local model.">
 <meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -42,10 +42,17 @@
   </main>
 
   <section class="sheet start" id="sheet-start">
+    <div class="phone-note" id="phone-note">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="phone-note-text">A phone app. Nothing to install.</span>
+    </div>
     <div class="hero">
-      <p class="kicker">Stuck on a screen?</p>
-      <h1>Point your phone at it. I'll show you where to tap.</h1>
-      <p class="lede">Overshoulder looks at any screen through your phone's camera and points to the exact button, one step at a time, out loud.</p>
+      <h1>Stuck on a screen? Your phone shows you where to tap.</h1>
+      <p class="lede">Point your phone's camera at the screen you're stuck on, like a TV menu, a computer, a Wi-Fi router page or a ticket machine. Say what you want to do. Overshoulder draws an arrow on the right button and reads each step out loud.</p>
+    </div>
+    <div class="handoff" id="handoff" hidden>
+      <div class="qr" id="qr" aria-hidden="true"></div>
+      <p><b>This works on your phone.</b> Scan the code with your phone's camera to open it there, then point the phone at this screen or any other.</p>
     </div>
     <button class="btn link how-link" id="btn-how" type="button">How it works</button>
 
@@ -88,10 +95,6 @@
       </li>
     </ol>
 
-    <div class="handoff" id="handoff" hidden>
-      <div class="qr" id="qr" aria-hidden="true"></div>
-      <p><b>This works on your phone.</b> Scan the code with your phone's camera to open it there, then point the phone at this screen or any other.</p>
-    </div>
 
     <div class="ask" id="ask">
       <label class="ask-label" for="goal">What do you want to do?</label>
@@ -112,10 +115,10 @@
     </div>
 
     <div class="why">
-      <h2>Why a phone?</h2>
-      <p>Screen helpers usually have to be installed on the computer you're stuck on. That's no help with a TV, a parent's laptop, a work PC you can't install on, or a machine at the bank. Your phone can see all of them, and there's nothing to download.</p>
+      <h2>Why this matters</h2>
+      <p>Most screen help has to be installed on the computer you're stuck on, or needs someone sitting next to you. That's no help with a TV, a parent's laptop, a work computer you can't install on, or a machine at the bank or airport. Almost everyone has a phone, and a phone can see all of them.</p>
     </div>
-    <p class="fine">Your photo goes only to the AI you pick, and nothing is stored. <a href="https://github.com/web3wikis/overshoulder" target="_blank" rel="noopener">Open source</a></p>
+    <p class="fine">Your photo goes straight from your phone to the AI you pick. Nothing is stored. <a href="https://github.com/web3wikis/overshoulder" target="_blank" rel="noopener">Open source</a></p>
   </section>
 
   <section class="sheet guide" id="sheet-guide" aria-live="polite">
@@ -161,13 +164,22 @@
         </button>
       </div>
       <div class="s-body">
-        <p class="intro">Overshoulder sends your photo to an AI to find the button. Pick one and paste its key. You only do this once.</p>
+        <p class="intro">Overshoulder sends your photo to an AI that finds the button. The AI needs a key, which is like a password for using it. Free ones are at the top and take about a minute to get. You only do this once.</p>
         <div class="picks" id="s-picks" role="radiogroup" aria-label="AI to use"></div>
-        <a class="getkey" id="s-getkey" target="_blank" rel="noopener"></a>
+        <div class="keyguide" id="s-guide">
+          <h3 id="s-guide-title">How to get your key</h3>
+          <ol id="s-steps"></ol>
+          <a class="btn primary getkey" id="s-getkey" target="_blank" rel="noopener"></a>
+          <p class="guide-note" id="s-guide-note" hidden></p>
+        </div>
         <label id="s-key-wrap"><span id="s-key-label">Paste your key</span>
           <input id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
           <small id="s-key-hint" class="muted"></small>
         </label>
+        <div class="lock" id="s-lock">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>
+          <p><b>Your key stays on this phone.</b> <span id="s-lock-text">It's saved only in this browser and goes straight to the AI you picked when you take a photo. Overshoulder has no server, so we never see your key or your photos.</span> <button class="btn link inline" id="s-forget" type="button" hidden>Remove my key</button></p>
+        </div>
         <label id="s-url-wrap">Server address
           <input id="s-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://">
         </label>
@@ -188,7 +200,7 @@
             </select>
           </label>
         </details>
-        <p class="fine">Your key stays in this browser on this phone and goes only to the AI you picked. <a href="https://github.com/web3wikis/overshoulder#privacy" target="_blank" rel="noopener">Privacy</a></p>
+        <p class="fine"><a href="https://github.com/web3wikis/overshoulder#privacy" target="_blank" rel="noopener">How your key and photos are handled</a></p>
       </div>
       <div class="s-foot">
         <button class="btn link" id="s-demo" type="button" hidden>No key yet? See the demo</button>

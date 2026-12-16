@@ -58,7 +58,8 @@ button { font: inherit; color: inherit; }
   padding: calc(72px + var(--safe-t)) 20px calc(28px + var(--safe-b));
   background: radial-gradient(120% 60% at 50% 0%, #2a2410 0%, var(--bg) 60%); }
 .hero { display: flex; flex-direction: column; gap: 10px; }
-.kicker { margin: 0; color: var(--accent); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; }
+.phone-note { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; font-size: 15px; background: #2a2510; border: 1px solid #4a3f12; border-radius: 99px; padding: 6px 12px 6px 10px; }
+.on-computer .phone-note { align-self: stretch; border-radius: 14px; font-size: 16px; padding: 10px 14px; }
 .start h1 { font-size: clamp(28px, 8.4vw, 38px); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .lede { margin: 0; color: #c9cfd8; font-size: 17px; line-height: 1.45; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: step; }
@@ -158,7 +159,21 @@ dialog::backdrop { background: #000b; }
 .pick span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pick b { font-size: 17px; }
 .pick small { color: var(--muted); font-size: 14px; line-height: 1.35; }
-.getkey { color: var(--accent); font-weight: 600; font-size: 16px; text-underline-offset: 3px; }
+.picks-head { margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.picks-head:first-child { margin-top: 0; }
+.pick em.free { font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: #06210f; background: var(--good); border-radius: 99px; padding: 2px 8px; vertical-align: 2px; }
+.keyguide { background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.keyguide h3 { margin: 0; font-size: 18px; }
+.keyguide ol { margin: 0; padding: 0; list-style: none; counter-reset: k; display: flex; flex-direction: column; gap: 8px; }
+.keyguide li { counter-increment: k; display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #d5dae2; }
+.keyguide li::before { content: counter(k); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #111; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.getkey { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
+.guide-note { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+.lock { display: flex; gap: 12px; align-items: flex-start; background: #0f2418; border: 1px solid #1d4a30; border-radius: 14px; padding: 12px 14px; color: var(--good); }
+.lock svg { flex: none; margin-top: 1px; }
+.lock p { margin: 0; font-size: 14px; line-height: 1.45; color: #cfe9d9; }
+.lock b { color: #fff; }
+.btn.link.inline { display: inline; padding: 0; min-height: 0; font-size: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .s-error { margin: 0; background: #3d1210; color: #ffb4ae; border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .settings label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--muted); }
 .settings label.check { flex-direction: row; align-items: center; gap: 10px; color: var(--text); font-size: 16px; }
