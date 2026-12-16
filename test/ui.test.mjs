@@ -44,6 +44,7 @@ test('demo walks through all four router steps on a phone-sized page', { skip: !
   assert.deepEqual(picks.slice(0, 3), ['gemini', 'groq', 'orfree']);
   assert.ok($('s-steps').children.length >= 3, 'shows how to get the key');
   assert.match($('s-lock-text').textContent, /straight from here to Gemini/);
+  assert.equal(window.document.querySelector('input[name="s-voicekind"]:checked').value, 'kokoro', 'natural voice is the default');
   window.document.querySelector('input[name="s-provider"][value="orfree"]').click();
   assert.match($('s-getkey').href, /openrouter\.ai\/keys/);
   assert.match($('s-guide-title').textContent, /Get a free key from OpenRouter/);

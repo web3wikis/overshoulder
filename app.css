@@ -188,3 +188,9 @@ dialog::backdrop { background: #000b; }
 .toast { position: fixed; left: 50%; top: calc(70px + var(--safe-t)); transform: translateX(-50%); background: #000d; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 15px; z-index: 20; max-width: 90vw; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+/* voice choice */
+.voicebox { display: flex; flex-direction: column; gap: 10px; }
+.voice-test { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.voice-test .btn { min-height: 44px; padding: 10px 16px; }
+#s-voice-status { font-size: 14px; }

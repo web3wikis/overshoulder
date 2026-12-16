@@ -184,7 +184,14 @@
           <input id="s-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://">
         </label>
         <p class="s-error" id="s-error" role="alert" hidden></p>
-        <label class="check"><input id="s-voice" type="checkbox" checked> Read each step aloud</label>
+        <div class="voicebox">
+          <label class="check"><input id="s-voice" type="checkbox" checked> Read each step aloud</label>
+          <div class="picks" id="s-voice-kind" role="radiogroup" aria-label="Voice">
+            <label class="pick"><input type="radio" name="s-voicekind" value="kokoro"><span><b>Natural voice</b><small>Kokoro, the voice from the demo, running on your phone. Downloads about 90 MB once, so Wi-Fi is best.</small></span></label>
+            <label class="pick"><input type="radio" name="s-voicekind" value="system"><span><b>Phone's own voice</b><small>Nothing to download.</small></span></label>
+          </div>
+          <div class="voice-test"><button class="btn ghost" id="s-voice-test" type="button">Test voice</button><span id="s-voice-status" class="muted" aria-live="polite"></span></div>
+        </div>
         <details id="s-dev">
           <summary>For developers</summary>
           <div class="picks" id="s-picks-dev" role="radiogroup" aria-label="Developer options"></div>

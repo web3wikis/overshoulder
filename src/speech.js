@@ -1,5 +1,6 @@
 // Speaks each step aloud and lets the person say their goal. Both are
 // optional: everything also works by reading and typing.
+import { loadKokoro, kokoroReady, kokoroCanSay, kokoroSentences } from './kokoro.js';
 
 export const canSpeak = () => 'speechSynthesis' in window;
 
@@ -25,9 +26,57 @@ if (canSpeak()) {
 
 let clip = null;
 
-export function speak(text, { lang } = {}) {
-  if (!canSpeak() || !text) return;
+// 'kokoro' uses the natural Kokoro voice on the phone once it has downloaded;
+// 'system' uses the phone's own voice.
+let voiceKind = 'kokoro';
+export function setVoiceKind(kind) { voiceKind = kind === 'system' ? 'system' : 'kokoro'; }
+
+// One audio player for Kokoro, unlocked during a tap so iPhones let it play later.
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let player = null;
+function getPlayer() {
+  if (!player && typeof Audio !== 'undefined') { player = new Audio(); player.preload = 'auto'; }
+  return player;
+}
+let turn = 0; // bumps on every new speak or stop, so old audio never plays late
+
+export function speak(text, opts = {}) {
+  if (!text) return;
   stopSpeaking();
+  if (voiceKind === 'kokoro' && !opts.lang && kokoroCanSay(text)) {
+    if (kokoroReady()) return speakKokoro(text, ++turn);
+    loadKokoro(); // ready for next time; the phone's voice covers this one
+  }
+  systemSpeak(text, opts);
+}
+
+async function speakKokoro(text, mine) {
+  const a = getPlayer();
+  try {
+    const gen = kokoroSentences(text);
+    let next = gen.next();
+    for (;;) {
+      const { value: blob, done } = await next;
+      if (done || mine !== turn) return;
+      next = gen.next(); // make the following sentence while this one plays
+      const url = URL.createObjectURL(blob);
+      a.src = url;
+      a.muted = false;
+      await a.play();
+      window.dispatchEvent(new Event('overshoulder:kokoro-playing'));
+      await new Promise((ok) => { a.onended = ok; a.onpause = ok; });
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    if (mine === turn) systemSpeak(text);
+  }
+}
+
+/** Speak a sample line with the chosen voice (for the settings screen). */
+export function testVoice(text) { speak(text); }
+
+function systemSpeak(text, { lang } = {}) {
+  if (!canSpeak()) return;
   const u = new SpeechSynthesisUtterance(text);
   u.rate = 1;
   const v = lang ? pickVoice(lang) : bestVoice;
@@ -39,9 +88,13 @@ export function speak(text, { lang } = {}) {
 // handler; the answer usually arrives a moment later, outside the tap.
 let primed = false;
 export function primeSpeech() {
-  if (primed || !canSpeak()) return;
+  if (primed) return;
   primed = true;
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {}
+  try {
+    const a = getPlayer();
+    if (a) { a.src = SILENT; a.muted = true; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch {}
 }
 
 /**
@@ -58,20 +111,22 @@ export function prepareClip(url, fallbackText) {
     if (p && p.then) p.then(() => { if (!started) { a.pause(); a.currentTime = 0; } }).catch(() => {});
   } catch { a = null; }
   return () => {
-    if (!a) return speak(fallbackText);
+    if (!a) return systemSpeak(fallbackText);
     clip = a;
     started = true;
     a.muted = false;
     a.currentTime = 0;
     try {
       const p = a.play();
-      if (p && p.catch) p.catch(() => speak(fallbackText));
-    } catch { speak(fallbackText); }
+      if (p && p.catch) p.catch(() => systemSpeak(fallbackText));
+    } catch { systemSpeak(fallbackText); }
   };
 }
 
 export function stopSpeaking() {
+  turn++;
   if (clip) { clip.pause(); clip = null; }
+  if (player && !player.paused) player.pause();
   if (canSpeak()) speechSynthesis.cancel();
 }
 
