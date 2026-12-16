@@ -7,13 +7,15 @@
 ### Point your phone at any screen. It shows you where to tap.
 
 The techy friend looking over your shoulder, for the TV menu, the router page, the ATM, the work laptop and your parents' PC.<br>
-A web page. Nothing to install on the screen you're stuck on. Works with Claude, GPT, Gemini or a model on your own machine.
+A web page on your phone. Nothing to install on the screen you're stuck on. Free with a Gemini key, or use Claude, GPT, Groq or a model on your own machine.
 
 [**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai) &nbsp;·&nbsp; [Privacy](#privacy)
 
 [![MIT license](https://img.shields.io/badge/license-MIT-ffd400?style=flat-square)](LICENSE)
 ![No install](https://img.shields.io/badge/install-none-2bd576?style=flat-square)
-![Any model](https://img.shields.io/badge/models-Claude%20·%20GPT%20·%20Gemini%20·%20local-8a93a3?style=flat-square)
+![Free to start](https://img.shields.io/badge/cost-free%20with%20Gemini-2bd576?style=flat-square)
+![Any model](https://img.shields.io/badge/models-Gemini%20·%20Claude%20·%20GPT%20·%20Groq%20·%20local-8a93a3?style=flat-square)
+![Voice](https://img.shields.io/badge/voice-Kokoro%20on%20device-8a93a3?style=flat-square)
 ![No build step](https://img.shields.io/badge/build-none-8a93a3?style=flat-square)
 
 <img src="docs/img/demo.gif" width="300" alt="Overshoulder walking through turning on a router's guest Wi-Fi: an arrow points at Guest Network, then the switch, then Save, then a green tick">
@@ -73,10 +75,10 @@ npx serve .        # or any static server; phones need HTTPS for the camera
 |---|---|
 | 📱 **Any phone, no app store** | One HTML page. Installable as an app (PWA). Works offline for everything except the AI call. |
 | 🎯 **Arrow and spotlight** | The screen dims except the one thing to press, with a pulsing outline and an arrow that keeps clear of the button. |
-| 🗣️ **Talk or type** | Say your goal with the mic, hear every step read out. Answers come back in the language you asked in. |
+| 🗣️ **Talk or type** | Say your goal with the mic, hear every step read out in a natural Kokoro voice that runs on the phone. Answers come back in the language you asked in. |
 | 🔁 **Remembers the steps** | Every photo carries the steps so far, so "I did it" and "Didn't work" both move things forward. |
 | 🛡️ **Safety built in** | Never asks for passwords or PINs, reminds you to cover the keypad at an ATM, and stops with a warning when a screen looks like a scam. |
-| 🔌 **Bring any model** | Claude, OpenAI, Gemini, OpenRouter, or anything OpenAI-compatible such as Ollama and LM Studio. |
+| 🔌 **Free or any model** | Free with Gemini, Groq or OpenRouter's free models. Or Claude, OpenAI, OpenRouter, or anything OpenAI-compatible such as Ollama and LM Studio. |
 | 🧪 **No-key demo** | Two built-in walkthroughs (router guest Wi-Fi, TV subtitles) so anyone can see it before setting anything up. |
 | 🪶 **Zero dependencies** | No framework, no build. About 1,200 lines you can read in one sitting. |
 
