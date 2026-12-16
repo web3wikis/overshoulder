@@ -39,6 +39,15 @@ test('demo walks through all four router steps on a phone-sized page', { skip: !
   // New people start on Gemini, with a link to get a key.
   assert.equal(window.document.querySelector('input[name="s-provider"]:checked').value, 'gemini');
   assert.match($('s-getkey').href, /aistudio\.google\.com/);
+  // Free choices come first, each with steps to get a key and a privacy note.
+  const picks = [...window.document.querySelectorAll('#s-picks input')].map((i) => i.value);
+  assert.deepEqual(picks.slice(0, 3), ['gemini', 'groq', 'orfree']);
+  assert.ok($('s-steps').children.length >= 3, 'shows how to get the key');
+  assert.match($('s-lock-text').textContent, /straight from here to Gemini/);
+  window.document.querySelector('input[name="s-provider"][value="orfree"]').click();
+  assert.match($('s-getkey').href, /openrouter\.ai\/keys/);
+  assert.match($('s-guide-title').textContent, /Get a free key from OpenRouter/);
+  window.document.querySelector('input[name="s-provider"][value="gemini"]').click();
   // Save with nothing filled in: explain, stay open, never loop.
   $('s-save').click();
   assert.equal($('settings').open, true);

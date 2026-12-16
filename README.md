@@ -36,7 +36,7 @@ Overshoulder lives on the phone that's already in your hand. You point it at the
 
 ## Try it
 
-**On your phone:** open **[web3wikis.github.io/overshoulder](https://web3wikis.github.io/overshoulder/)**, tap **Try the demo** to see it work with no key, then add a key in settings to use it for real. Add it to your home screen and it opens like an app. Opened it on a computer? The page shows a code to scan with your phone.
+**On your phone:** open **[web3wikis.github.io/overshoulder](https://web3wikis.github.io/overshoulder/)**, tap **See a demo first** to watch it work with no key, then get a [free key](#get-a-free-key) to use it for real. Add it to your home screen and it opens like an app. Opened it on a computer? The page shows a code to scan with your phone.
 
 **Host your own copy** (any static host with HTTPS: GitHub Pages, Netlify, Cloudflare Pages):
 
@@ -84,14 +84,39 @@ npx serve .        # or any static server; phones need HTTPS for the camera
 
 Open settings (⚙️), pick an AI and paste a key. The key stays in your browser on your phone and is sent only to that AI.
 
-| AI | Where to get a key | Default model | Notes |
-|---|---|---|---|
-| **Claude** | console.anthropic.com | `claude-opus-5-5` | `claude-haiku-5-5` is the cheap, fast choice. |
-| **OpenAI** | platform.openai.com | `gpt-6.1-terra` | Type any vision model name in the Model box. |
-| **Gemini** (suggested first) | aistudio.google.com | `gemini-3.6-flash` | Has a free tier, so it's the easiest start. Uses Gemini's native 0 to 1000 box format. |
-| **OpenRouter** | openrouter.ai | `anthropic/claude-opus-5-5` | One key, hundreds of models. |
-| **Local / self-hosted** | none | `qwen2.5vl` | Any OpenAI-compatible server: Ollama, LM Studio, vLLM. Fully offline. |
-| **My own server** | your proxy | set on the server | No key on the phone at all. See below. |
+| AI | Cost | Where to get a key | Default model | Notes |
+|---|---|---|---|---|
+| **Gemini** (suggested first) | Free plan | aistudio.google.com/apikey | `gemini-3.6-flash` | No card. Uses Gemini's native 0 to 1000 box format. |
+| **Groq** | Free plan | console.groq.com/keys | `qwen/qwen3.8-27b` | Very fast. Daily limit on free use. |
+| **OpenRouter free** | Free | openrouter.ai/keys | `openrouter/free` | Picks a free model that can read images. Daily limit, accuracy varies. |
+| **Claude** | Paid | console.anthropic.com | `claude-opus-5-5` | Most accurate. `claude-haiku-5-5` is the cheap, fast choice. |
+| **OpenAI** | Paid | platform.openai.com | `gpt-6.1-terra` | Type any vision model name in the Model box. |
+| **OpenRouter** | Paid | openrouter.ai/keys | `anthropic/claude-opus-5-5` | One key, hundreds of models. |
+| **Local / self-hosted** | Free | none | `qwen2.5vl` | Any OpenAI-compatible server: Ollama, LM Studio, vLLM. Fully offline. |
+| **My own server** | Your choice | your proxy | set on the server | No key on the phone at all. See below. |
+
+### Get a free key
+
+Each takes about a minute. The app walks you through the same steps.
+
+**Gemini (Google)**
+1. Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and sign in with any Google account. No card needed.
+2. Tap **Create API key**, then copy it.
+3. In Overshoulder, open settings, pick **Gemini** and paste it.
+
+**Groq**
+1. Open [console.groq.com/keys](https://console.groq.com/keys) and sign up free.
+2. Tap **Create API Key**, give it any name and copy it. It is shown only once.
+3. In Overshoulder, pick **Groq** and paste it.
+
+**OpenRouter free models**
+1. Open [openrouter.ai/keys](https://openrouter.ai/keys) and sign up free.
+2. Tap **Create API Key**, give it any name and copy it. It is shown only once.
+3. In Overshoulder, pick **OpenRouter free** and paste it.
+
+Free plans have daily limits, and on some of them the provider may use what you send to improve its AI. Don't point a free plan at passwords or bank details.
+
+**Why there's no shared test key:** a key inside a public web page can be copied by anyone and used up within hours. To let people try it with no key, run the proxy below with your own free key and a daily cap.
 
 Adding another provider is one entry in [`src/providers.js`](src/providers.js).
 
@@ -109,7 +134,7 @@ Or deploy the same thing as a Cloudflare Worker: [`proxy/worker.js`](proxy/worke
 ## Privacy
 
 - Photos go straight from your phone to the AI you chose (or your own proxy). There is no Overshoulder server, no account and no analytics.
-- Nothing is saved: not the photos, not your goal, not the steps. Your key and settings are kept in your browser's local storage on that phone only.
+- Nothing is saved: not the photos, not your goal, not the steps. Your key and settings are kept in your browser's local storage on that phone only. **Remove my key** in settings deletes it.
 - Each provider's own data policy applies to what you send it. If that matters for a screen, use a local model.
 
 ## Safety

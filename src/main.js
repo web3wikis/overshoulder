@@ -46,7 +46,8 @@ function isReady() {
   return Boolean(s.key);
 }
 
-const MAIN_AIS = ['gemini', 'anthropic', 'openai', 'openrouter'];
+const FREE_AIS = ['gemini', 'groq', 'orfree'];
+const PAID_AIS = ['anthropic', 'openai', 'openrouter'];
 const DEV_AIS = ['custom', 'proxy'];
 
 function pickRow(id) {
@@ -57,6 +58,7 @@ function pickRow(id) {
   input.type = 'radio'; input.name = 's-provider'; input.value = id;
   const text = document.createElement('span');
   const b = document.createElement('b'); b.textContent = p.short || p.label;
+  if (p.free) { const tag = document.createElement('em'); tag.className = 'free'; tag.textContent = 'Free'; b.append(' ', tag); }
   const small = document.createElement('small'); small.textContent = p.blurb || '';
   text.append(b, small);
   label.append(input, text);
@@ -66,7 +68,11 @@ function chosenAI() { return document.querySelector('input[name="s-provider"]:ch
 
 function fillSettingsForm() {
   if (!$('s-picks').children.length) {
-    $('s-picks').append(...MAIN_AIS.filter((id) => PROVIDERS[id]).map(pickRow));
+    const heading = (t) => Object.assign(document.createElement('p'), { className: 'picks-head', textContent: t });
+    $('s-picks').append(
+      heading('Free to start'), ...FREE_AIS.filter((id) => PROVIDERS[id]).map(pickRow),
+      heading('Paid, most accurate'), ...PAID_AIS.filter((id) => PROVIDERS[id]).map(pickRow),
+    );
     $('s-picks-dev').append(...DEV_AIS.filter((id) => PROVIDERS[id]).map(pickRow));
   }
   let id = state.settings.provider;
@@ -91,11 +97,19 @@ function syncProviderFields() {
   $('s-key-hint').textContent = p.keyHint || '';
   $('s-url-wrap').hidden = !p.needsBaseUrl;
   $('s-url').value = per.baseUrl || (id === 'custom' ? 'http://localhost:11434/v1' : '');
-  $('s-getkey').hidden = !p.keyUrl;
+  $('s-guide').hidden = !p.keyUrl;
   if (p.keyUrl) {
+    $('s-guide-title').textContent = `Get a ${p.free ? 'free ' : ''}key from ${p.keySite || p.short}`;
     $('s-getkey').href = p.keyUrl;
-    $('s-getkey').textContent = `Get a ${p.short} key (opens a new tab)`;
+    $('s-getkey').textContent = `Open ${p.keySite || p.short}`;
+    const steps = [`Tap the button below. It opens ${p.keySite || p.short} in a new tab.`, ...(p.steps || [])];
+    $('s-steps').replaceChildren(...steps.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    $('s-guide-note').textContent = p.note || '';
+    $('s-guide-note').hidden = !p.note;
   }
+  $('s-lock').hidden = id === 'custom' || id === 'proxy';
+  $('s-lock-text').textContent = `It's saved only in this browser and goes straight from here to ${p.short} when you take a photo. Overshoulder has no server, so nobody else ever sees your key or your photos.`;
+  $('s-forget').hidden = !per.key;
 }
 function openSettings(fromStart = false) {
   state.pendingStart = fromStart;
@@ -127,6 +141,12 @@ function saveSettingsForm() {
   closeSettings('save');
 }
 $('s-picks').addEventListener('change', syncProviderFields);
+$('s-forget').addEventListener('click', () => {
+  const id = chosenAI();
+  if (state.settings.per?.[id]) { delete state.settings.per[id].key; saveSettings(); }
+  syncProviderFields();
+  toast('Key removed from this browser');
+});
 $('s-picks-dev').addEventListener('change', syncProviderFields);
 $('s-form').addEventListener('submit', (e) => { e.preventDefault(); saveSettingsForm(); });
 $('s-cancel').addEventListener('click', () => closeSettings('cancel'));
@@ -405,6 +425,9 @@ function toast(msg) {
 // On a computer, offer a code to scan so the app opens on the phone instead.
 const onComputer = !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
 if (onComputer) {
+  app.classList.add('on-computer');
+  $('phone-note-text').textContent = 'This is a phone app. Scan the code below to open it on your phone.';
+  $('s-lock').querySelector('b').textContent = 'Your key stays on this device.';
   import('../vendor/qrcode.mjs').then(({ qrcode }) => {
     const q = qrcode(0, 'M');
     q.addData(location.href.split('#')[0]);
