@@ -22,6 +22,9 @@ A web page on your phone. Nothing to install on the screen you're stuck on. Free
 
 </div>
 
+<!-- DEMO VIDEO: drag the video onto the empty line below this one -->
+
+
 ---
 
 Desktop AI agents like OpenAI's Skydive, [Freefall](https://github.com/walidboulanouar/freefall) and [Clicky](https://github.com/farzaa/clicky) are great when you can install software on the computer in front of you. Most of the screens that confuse people aren't like that:
