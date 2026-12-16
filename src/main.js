@@ -6,7 +6,7 @@ import { nextStep } from './guide.js';
 import { overlaySVG } from './overlay.js';
 import { fileToBitmap } from './image.js';
 import { startCamera, stopCamera, grabFrame } from './camera.js';
-import { speak, stopSpeaking, canListen, listenOnce } from './speech.js';
+import { speak, stopSpeaking, canListen, listenOnce, primeSpeech, prepareClip } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -28,8 +28,8 @@ const state = {
 // ---------- settings ----------
 function loadSettings() {
   try {
-    return { provider: 'anthropic', voice: true, ...JSON.parse(localStorage.getItem(STORE) || '{}') };
-  } catch { return { provider: 'anthropic', voice: true }; }
+    return { provider: 'gemini', voice: true, ...JSON.parse(localStorage.getItem(STORE) || '{}') };
+  } catch { return { provider: 'gemini', voice: true }; }
 }
 function saveSettings() { localStorage.setItem(STORE, JSON.stringify(state.settings)); }
 function provider() { return PROVIDERS[state.settings.provider] || PROVIDERS.anthropic; }
@@ -46,38 +46,96 @@ function isReady() {
   return Boolean(s.key);
 }
 
+const MAIN_AIS = ['gemini', 'anthropic', 'openai', 'openrouter'];
+const DEV_AIS = ['custom', 'proxy'];
+
+function pickRow(id) {
+  const p = PROVIDERS[id];
+  const label = document.createElement('label');
+  label.className = 'pick';
+  const input = document.createElement('input');
+  input.type = 'radio'; input.name = 's-provider'; input.value = id;
+  const text = document.createElement('span');
+  const b = document.createElement('b'); b.textContent = p.short || p.label;
+  const small = document.createElement('small'); small.textContent = p.blurb || '';
+  text.append(b, small);
+  label.append(input, text);
+  return label;
+}
+function chosenAI() { return document.querySelector('input[name="s-provider"]:checked')?.value || 'gemini'; }
+
 function fillSettingsForm() {
-  const sel = $('s-provider');
-  if (!sel.options.length) {
-    for (const [id, p] of Object.entries(PROVIDERS)) sel.add(new Option(p.label, id));
+  if (!$('s-picks').children.length) {
+    $('s-picks').append(...MAIN_AIS.filter((id) => PROVIDERS[id]).map(pickRow));
+    $('s-picks-dev').append(...DEV_AIS.filter((id) => PROVIDERS[id]).map(pickRow));
   }
-  sel.value = state.settings.provider;
+  let id = state.settings.provider;
+  // A developer option left half set up (no address) is almost always a
+  // mis-tap: start new people on the easiest choice instead.
+  if (!PROVIDERS[id] || (id === 'proxy' && !state.settings.per?.proxy?.baseUrl)) id = 'gemini';
+  document.querySelector(`input[name="s-provider"][value="${id}"]`).checked = true;
+  $('s-dev').open = DEV_AIS.includes(id);
   syncProviderFields();
   $('s-voice').checked = state.settings.voice !== false;
   $('s-coords').value = state.settings.coordMode || '';
 }
 function syncProviderFields() {
-  const id = $('s-provider').value, p = PROVIDERS[id];
+  const id = chosenAI(), p = PROVIDERS[id];
   const per = state.settings.per?.[id] || {};
+  $('s-error').hidden = true;
   $('s-model').value = per.model || p.defaultModel;
   $('s-models').replaceChildren(...p.models.map((m) => new Option(m, m)));
   $('s-model-wrap').hidden = id === 'proxy';
   $('s-key').value = per.key || '';
+  $('s-key-label').textContent = id === 'proxy' ? 'Shared secret (optional)' : id === 'custom' ? 'Key (optional)' : `Paste your ${p.short} key`;
   $('s-key-hint').textContent = p.keyHint || '';
   $('s-url-wrap').hidden = !p.needsBaseUrl;
   $('s-url').value = per.baseUrl || (id === 'custom' ? 'http://localhost:11434/v1' : '');
+  $('s-getkey').hidden = !p.keyUrl;
+  if (p.keyUrl) {
+    $('s-getkey').href = p.keyUrl;
+    $('s-getkey').textContent = `Get a ${p.short} key (opens a new tab)`;
+  }
 }
-$('s-provider').addEventListener('change', syncProviderFields);
-$('btn-settings').addEventListener('click', () => { fillSettingsForm(); $('settings').showModal(); });
-$('settings').addEventListener('close', () => {
-  if ($('settings').returnValue !== 'save') return;
-  const id = $('s-provider').value;
+function openSettings(fromStart = false) {
+  state.pendingStart = fromStart;
+  fillSettingsForm();
+  $('s-demo').hidden = !fromStart;
+  $('settings').showModal();
+}
+function closeSettings(value) {
+  if (value !== 'save') state.pendingStart = false;
+  $('settings').close(value);
+}
+function showSettingsError(msg, field) {
+  $('s-error').textContent = msg;
+  $('s-error').hidden = false;
+  field?.focus();
+}
+function saveSettingsForm() {
+  const id = chosenAI(), p = PROVIDERS[id];
+  const key = $('s-key').value.trim(), url = $('s-url').value.trim();
+  if (id === 'proxy' && !url) return showSettingsError('Add your server\'s address. It starts with https://', $('s-url'));
+  if (p.needsBaseUrl && url && !/^https?:\/\//i.test(url)) return showSettingsError('The server address should start with https://', $('s-url'));
+  if (!p.needsBaseUrl && !key) return showSettingsError(`Paste your ${p.short} key first. The link above gets you one in a minute.`, $('s-key'));
   state.settings.provider = id;
   state.settings.per = state.settings.per || {};
-  state.settings.per[id] = { model: $('s-model').value.trim(), key: $('s-key').value.trim(), baseUrl: $('s-url').value.trim() };
+  state.settings.per[id] = { model: $('s-model').value.trim(), key, baseUrl: url };
   state.settings.voice = $('s-voice').checked;
   state.settings.coordMode = $('s-coords').value;
   saveSettings();
+  closeSettings('save');
+}
+$('s-picks').addEventListener('change', syncProviderFields);
+$('s-picks-dev').addEventListener('change', syncProviderFields);
+$('s-form').addEventListener('submit', (e) => { e.preventDefault(); saveSettingsForm(); });
+$('s-cancel').addEventListener('click', () => closeSettings('cancel'));
+$('s-close').addEventListener('click', () => closeSettings('cancel'));
+$('s-demo').addEventListener('click', () => { closeSettings('cancel'); startDemo(); });
+$('settings').addEventListener('cancel', () => { state.pendingStart = false; });
+$('btn-settings').addEventListener('click', () => openSettings(false));
+$('settings').addEventListener('close', () => {
+  if ($('settings').returnValue !== 'save') return;
   toast('Saved');
   if (state.pendingStart) { state.pendingStart = false; begin(); }
 });
@@ -109,9 +167,11 @@ function setInstruction(text) { $('instruction').textContent = text; }
 function setHint(text) { $('hint').textContent = text; $('hint').hidden = !text; }
 
 async function begin() {
+  primeSpeech();
   const goal = $('goal').value.trim();
   if (!goal) { $('goal').focus(); toast('Type or say what you want to do'); return; }
-  if (!isReady()) { state.pendingStart = true; fillSettingsForm(); $('settings').showModal(); toast('Pick an AI and add your key first'); return; }
+  if (!isReady()) { openSettings(true); return; }
+  markSeen();
   state.demo = null;
   $('demo-pill').hidden = true;
   $('demo-still')?.remove();
@@ -151,6 +211,7 @@ function end() {
 // ---------- the step ----------
 async function capture() {
   clearCountdown();
+  primeSpeech();
   if (state.demo) return demoStep();
   if (!state.stream) { $('file').click(); return; }
   let frame;
@@ -193,7 +254,7 @@ function friendlyError(e) {
   return `Something went wrong: ${String(e.message || e).slice(0, 140)}`;
 }
 
-function showAnswer(a, photo) {
+function showAnswer(a, photo, { say } = {}) {
   state.lastAnswer = a;
   $('photo').src = photo.dataUrl;
   $('overlay').innerHTML = a.box && (a.status === 'step' || a.status === 'done') ? overlaySVG(photo.width, photo.height, a) : '';
@@ -221,7 +282,7 @@ function showAnswer(a, photo) {
   } else {
     setPhase('retake');
   }
-  if (state.settings.voice !== false) speak([caution, text].filter(Boolean).join('. '));
+  if (state.settings.voice !== false) (say ? say() : speak([caution, text].filter(Boolean).join('. ')));
 }
 
 function didIt() {
@@ -268,6 +329,7 @@ async function startDemo() {
   $('goal-text').textContent = scene.goal;
   $('demo-pill').hidden = false;
   showLive();
+  if (state.settings.voice !== false) prepareClip(new URL(`../demo/voice/${scene.id}-intro.mp3`, import.meta.url).href, 'This is a practice photo. Tap the yellow button.')();
 }
 function showDemoLive() {
   const { scene, index } = state.demo;
@@ -285,12 +347,15 @@ function showDemoLive() {
 async function demoStep() {
   const { scene, index } = state.demo;
   const step = scene.steps[Math.min(index, scene.steps.length - 1)];
+  const n = Math.min(index, scene.steps.length - 1) + 1;
+  const say = state.settings.voice !== false ? prepareClip(new URL(`../demo/voice/${scene.id}-${n}.mp3`, import.meta.url).href, step.answer.instruction) : null;
   setPhase('thinking');
   setInstruction('Looking…');
   setHint('');
   await new Promise((r) => setTimeout(r, 900));
   if (state.phase !== 'thinking') return;
-  showAnswer(step.answer, { dataUrl: new URL(`../demo/${step.image}`, import.meta.url).href, width: scene.width, height: scene.height });
+  showAnswer(step.answer, { dataUrl: new URL(`../demo/${step.image}`, import.meta.url).href, width: scene.width, height: scene.height }, { say: say || undefined });
+  if (step.answer.status === 'done') markSeen();
 }
 
 // ---------- wiring ----------
@@ -320,6 +385,12 @@ if (canListen()) {
     finally { $('btn-mic').classList.remove('on'); }
   });
 }
+
+// First visit shows the full explanation; after that, straight to the point.
+const SEEN = 'overshoulder.seen.v1';
+function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch {} }
+try { if (localStorage.getItem(SEEN)) app.classList.add('returning'); } catch {}
+$('btn-how').addEventListener('click', () => app.classList.remove('returning'));
 
 let toastTimer;
 function toast(msg) {

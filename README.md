@@ -86,14 +86,16 @@ Open settings (⚙️), pick an AI and paste a key. The key stays in your browse
 
 | AI | Where to get a key | Default model | Notes |
 |---|---|---|---|
-| **Claude** (default) | console.anthropic.com | `claude-opus-5-5` | `claude-haiku-5-5` is the cheap, fast choice. |
+| **Claude** | console.anthropic.com | `claude-opus-5-5` | `claude-haiku-5-5` is the cheap, fast choice. |
 | **OpenAI** | platform.openai.com | `gpt-6.1-terra` | Type any vision model name in the Model box. |
-| **Gemini** | aistudio.google.com | `gemini-3.6-flash` | Uses Gemini's native 0 to 1000 box format. |
+| **Gemini** (suggested first) | aistudio.google.com | `gemini-3.6-flash` | Has a free tier, so it's the easiest start. Uses Gemini's native 0 to 1000 box format. |
 | **OpenRouter** | openrouter.ai | `anthropic/claude-opus-5-5` | One key, hundreds of models. |
 | **Local / self-hosted** | none | `qwen2.5vl` | Any OpenAI-compatible server: Ollama, LM Studio, vLLM. Fully offline. |
 | **My own server** | your proxy | set on the server | No key on the phone at all. See below. |
 
 Adding another provider is one entry in [`src/providers.js`](src/providers.js).
+
+The demo's narration is recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0) by [`tools/make-voice.py`](tools/make-voice.py). Live steps use the most natural voice your phone has.
 
 ### Run the proxy (no key on the phone)
 
