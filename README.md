@@ -1,0 +1,172 @@
+<div align="center">
+
+<img src="icon.svg" width="88" alt="Overshoulder icon">
+
+# Overshoulder
+
+### Point your phone at any screen. It shows you where to tap.
+
+The techy friend looking over your shoulder, for the TV menu, the router page, the ATM, the work laptop and your parents' PC.<br>
+A web page. Nothing to install on the screen you're stuck on. Works with Claude, GPT, Gemini or a model on your own machine.
+
+[**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai) &nbsp;·&nbsp; [Privacy](#privacy)
+
+[![MIT license](https://img.shields.io/badge/license-MIT-ffd400?style=flat-square)](LICENSE)
+![No install](https://img.shields.io/badge/install-none-2bd576?style=flat-square)
+![Any model](https://img.shields.io/badge/models-Claude%20·%20GPT%20·%20Gemini%20·%20local-8a93a3?style=flat-square)
+![No build step](https://img.shields.io/badge/build-none-8a93a3?style=flat-square)
+
+<img src="docs/img/demo.gif" width="300" alt="Overshoulder walking through turning on a router's guest Wi-Fi: an arrow points at Guest Network, then the switch, then Save, then a green tick">
+
+</div>
+
+---
+
+Desktop AI agents like OpenAI's Skydive, [Freefall](https://github.com/walidboulanouar/freefall) and [Clicky](https://github.com/farzaa/clicky) are great when you can install software on the computer in front of you. Most of the screens that confuse people aren't like that:
+
+- the **smart TV** where the subtitles setting hides three menus deep
+- the **router page** at 192.168.0.1 that nobody has opened since it was set up
+- the **work laptop** you're not allowed to install anything on
+- the **ATM, ticket machine or self-checkout** in a language you don't read
+- **Mum's PC**, where she calls you because a pop-up appeared
+
+Overshoulder lives on the phone that's already in your hand. You point it at the screen, say what you want, and it freezes the frame and draws a big arrow on the exact thing to press, then reads the step out loud. Do it, tap **I did it**, and it looks again.
+
+<p align="center"><img src="docs/img/steps.png" width="820" alt="Four phone screens: an arrow on Guest Network, an arrow on the Enable switch, an arrow on Save, then a green tick on Settings saved"></p>
+
+## Try it
+
+**On your phone:** open **[web3wikis.github.io/overshoulder](https://web3wikis.github.io/overshoulder/)**, tap **Try the demo** to see it work with no key, then add a key in settings to use it for real. Add it to your home screen and it opens like an app.
+
+**Host your own copy** (any static host with HTTPS: GitHub Pages, Netlify, Cloudflare Pages):
+
+```bash
+git clone https://github.com/web3wikis/overshoulder
+cd overshoulder
+npx serve .        # or any static server; phones need HTTPS for the camera
+```
+
+**Share it with family without giving them a key:** run the tiny proxy (below) and point their app at it.
+
+## How it works
+
+```
+ you point the phone ─► tap "What do I tap?" ─► one photo + your goal + the steps so far
+                                                         │
+                                                         ▼
+                                    the AI you picked answers with JSON:
+                                    { "instruction": "Click Save", "box": [x1,y1,x2,y2] }
+                                                         │
+ you press it, tap "I did it" ◄── arrow + spotlight drawn on the frozen photo, read aloud
+        │
+        └─► it counts down 3·2·1 and looks again, until the AI says "done"
+```
+
+- **One step at a time.** No live video, no screen recording. Each step is a single photo, so it's cheap, quick and private.
+- **Pixel-exact arrows.** The photo is resized to exactly what the model sees before sending, and the model is told that size, so its box lands on the right button without any guesswork ([`src/image.js`](src/image.js), [`src/overlay.js`](src/overlay.js)).
+- **Remote controls and real buttons count.** On a TV it says "press the arrow keys, then OK". On an ATM it points at the physical key.
+- **When it can't see,** it says so ("move closer, the screen has glare") instead of guessing.
+
+## Features
+
+| | |
+|---|---|
+| 📱 **Any phone, no app store** | One HTML page. Installable as an app (PWA). Works offline for everything except the AI call. |
+| 🎯 **Arrow and spotlight** | The screen dims except the one thing to press, with a pulsing outline and an arrow that keeps clear of the button. |
+| 🗣️ **Talk or type** | Say your goal with the mic, hear every step read out. Answers come back in the language you asked in. |
+| 🔁 **Remembers the steps** | Every photo carries the steps so far, so "I did it" and "Didn't work" both move things forward. |
+| 🛡️ **Safety built in** | Never asks for passwords or PINs, reminds you to cover the keypad at an ATM, and stops with a warning when a screen looks like a scam. |
+| 🔌 **Bring any model** | Claude, OpenAI, Gemini, OpenRouter, or anything OpenAI-compatible such as Ollama and LM Studio. |
+| 🧪 **No-key demo** | Two built-in walkthroughs (router guest Wi-Fi, TV subtitles) so anyone can see it before setting anything up. |
+| 🪶 **Zero dependencies** | No framework, no build. About 1,200 lines you can read in one sitting. |
+
+## Use any AI
+
+Open settings (⚙️), pick an AI and paste a key. The key stays in your browser on your phone and is sent only to that AI.
+
+| AI | Where to get a key | Default model | Notes |
+|---|---|---|---|
+| **Claude** (default) | console.anthropic.com | `claude-opus-5-5` | `claude-haiku-5-5` is the cheap, fast choice. |
+| **OpenAI** | platform.openai.com | `gpt-6.1-terra` | Type any vision model name in the Model box. |
+| **Gemini** | aistudio.google.com | `gemini-3.6-flash` | Uses Gemini's native 0 to 1000 box format. |
+| **OpenRouter** | openrouter.ai | `anthropic/claude-opus-5-5` | One key, hundreds of models. |
+| **Local / self-hosted** | none | `qwen2.5vl` | Any OpenAI-compatible server: Ollama, LM Studio, vLLM. Fully offline. |
+| **My own server** | your proxy | set on the server | No key on the phone at all. See below. |
+
+Adding another provider is one entry in [`src/providers.js`](src/providers.js).
+
+### Run the proxy (no key on the phone)
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... node proxy/server.mjs      # serves the app and /api/step on :8787
+# optional: OVERSHOULDER_TOKEN=family-secret  OVERSHOULDER_PROVIDER=gemini  GEMINI_API_KEY=...
+```
+
+Or deploy the same thing as a Cloudflare Worker: [`proxy/worker.js`](proxy/worker.js). The server writes the prompt itself and only answers "what's the next step on this screen", so a shared proxy can't be used as a free general-purpose AI. It has a per-person rate limit and an optional shared secret.
+
+## Privacy
+
+- Photos go straight from your phone to the AI you chose (or your own proxy). There is no Overshoulder server, no account and no analytics.
+- Nothing is saved: not the photos, not your goal, not the steps. Your key and settings are kept in your browser's local storage on that phone only.
+- Each provider's own data policy applies to what you send it. If that matters for a screen, use a local model.
+
+## Safety
+
+Overshoulder is built for people who are already a bit lost, so it's careful on their behalf:
+
+- It **never asks you to type a password, PIN or card number**, and never reads one out.
+- At ATMs and card machines it reminds you to **cover the keypad**.
+- If a screen looks like a **scam** (fake virus warnings, "call this number", gift card requests, remote-access prompts), it stops and says so instead of helping you click through.
+- It points and explains. **It never presses anything itself**, so you stay in control of every step.
+
+## How it compares
+
+| | Overshoulder | Freefall · Clicky · Skydive |
+|---|---|---|
+| Runs on | Your phone, in the browser | The computer itself (macOS app) |
+| Works on TVs, routers, ATMs, kiosks, locked work laptops | ✅ | ❌ (needs an install on that machine) |
+| Clicks for you | ❌ by design, you press | ✅ |
+| Install | None | Download and grant permissions |
+| Models | Any, including local | Varies |
+
+Different tools for different moments. If you can install on the machine and want it to click for you, use a desktop agent. If you can't, or the "screen" is a TV, use this.
+
+## FAQ
+
+**Does it watch my screen continuously?** No. It sends one photo when you tap, plus a few words about the steps so far.
+
+**How much does it cost?** The app is free. Each step is one AI request with one image, which costs from a fraction of a cent to about two cents depending on the model. A local model costs nothing.
+
+**Why doesn't it just open a live video call with the AI?** Single photos are cheaper, work on slow connections, and give you a still image with the arrow on it to look at while you find the button.
+
+**The arrow is a bit off.** Hold the phone square-on to the screen, fill the frame, and avoid glare. If it's still off, try a larger model in settings.
+
+**Can my mum use it without me setting up a key?** Yes: run the proxy once, then open settings on her phone, pick **My own server** and enter its address.
+
+**Does it work on iPhone?** Yes, in Safari, as long as the page is on HTTPS. If the camera is blocked it falls back to taking a photo with the camera app.
+
+## Roadmap
+
+- [ ] **Record once, guide forever:** walk through a task once and share a link that guides someone else through the same steps on their own screen.
+- [ ] **Hands-free mode:** say "next" instead of tapping, for when both hands are busy with a remote or a cable.
+- [ ] Live mode on fast connections, re-pointing as you move.
+- [ ] Share target, so you can send a screenshot from any app.
+- [ ] Translated interface.
+
+Ideas and votes welcome in [Issues](../../issues).
+
+## Contributing
+
+Pull requests are welcome. The app is plain HTML, CSS and ES modules with no build step:
+
+```bash
+npm install        # dev tools only: jsdom and resvg for tests and images
+npm test           # unit tests, arrow-placement checks on the sample photos, and a UI run-through
+npm start          # local server with the proxy on http://localhost:8787
+```
+
+The sample photos and the README images are generated: `npm run assets` rebuilds them. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Use it, fork it, ship it to your family.
