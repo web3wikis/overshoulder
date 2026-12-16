@@ -94,12 +94,19 @@ function showLive() {
   $('overlay').innerHTML = '';
   $('caution').hidden = true;
   $('typing').hidden = true;
-  setInstruction(state.history.length ? 'Point at the screen again, then tap.' : 'Point at the screen, then tap the button.');
+  if (state.demo) {
+    setInstruction('This is a practice photo of a screen.');
+    setHint('Tap the yellow button to see where to tap.');
+  } else {
+    setInstruction(state.history.length ? 'Point at the screen as it is now, then tap the yellow button.' : 'Fit the whole screen inside the corners, then tap the yellow button.');
+    setHint(state.history.length ? '' : 'No camera here? Tap Photo to take or pick one.');
+  }
   setPhase('live');
   if (state.demo) showDemoLive();
 }
 
 function setInstruction(text) { $('instruction').textContent = text; }
+function setHint(text) { $('hint').textContent = text; $('hint').hidden = !text; }
 
 async function begin() {
   const goal = $('goal').value.trim();
@@ -165,6 +172,7 @@ async function runStep(source, w, h, note = '') {
   stopSpeaking();
   setPhase('thinking');
   setInstruction('Looking…');
+  setHint('');
   try {
     const { answer, photo } = await nextStep({
       source, srcW: w, srcH: h, goal: state.goal, history: state.history, note,
@@ -202,6 +210,7 @@ function showAnswer(a, photo) {
   if (a.status === 'need_camera') text = a.cameraTip || text || 'I can\'t see the screen clearly. Move a little closer and hold still.';
   if (a.status === 'cannot' && !text) text = 'I can\'t help with this one from here.';
   setInstruction(text);
+  setHint(a.status === 'step' ? (state.demo ? 'In real use you do this on the screen. Here, just tap I did it.' : 'Do this on the screen, then tap I did it.') : '');
 
   if (a.status === 'done') {
     setPhase('done');
@@ -227,7 +236,7 @@ function didntWork() {
   const a = state.lastAnswer;
   if (a) state.history.push({ instruction: a.instruction, result: 'did not work' });
   showLive();
-  setInstruction('Point at the screen as it is now, then tap.');
+  setInstruction('Point at the screen as it is now, then tap the yellow button.');
 }
 
 // Auto-capture after "I did it", so the person only has to hold the phone up.
@@ -278,6 +287,7 @@ async function demoStep() {
   const step = scene.steps[Math.min(index, scene.steps.length - 1)];
   setPhase('thinking');
   setInstruction('Looking…');
+  setHint('');
   await new Promise((r) => setTimeout(r, 900));
   if (state.phase !== 'thinking') return;
   showAnswer(step.answer, { dataUrl: new URL(`../demo/${step.image}`, import.meta.url).href, width: scene.width, height: scene.height });
@@ -318,6 +328,18 @@ function toast(msg) {
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+// On a computer, offer a code to scan so the app opens on the phone instead.
+const onComputer = !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
+if (onComputer) {
+  import('../vendor/qrcode.mjs').then(({ qrcode }) => {
+    const q = qrcode(0, 'M');
+    q.addData(location.href.split('#')[0]);
+    q.make();
+    $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $('handoff').hidden = false;
+  }).catch(() => {});
 }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
