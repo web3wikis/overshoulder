@@ -8,6 +8,9 @@ const GENERIC_LIMITS = { maxEdge: 1536, maxTokens: 1e9 };
 export const PROVIDERS = {
   anthropic: {
     label: 'Claude (Anthropic)',
+    short: 'Claude',
+    blurb: 'From Anthropic. Very accurate. Pay as you go.',
+    keyUrl: 'https://console.anthropic.com/settings/keys',
     keyHint: 'sk-ant-…  from console.anthropic.com',
     defaultModel: 'claude-opus-5-5',
     models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
@@ -48,6 +51,9 @@ export const PROVIDERS = {
 
   openai: {
     label: 'OpenAI',
+    short: 'OpenAI',
+    blurb: 'The company behind ChatGPT. Pay as you go.',
+    keyUrl: 'https://platform.openai.com/api-keys',
     keyHint: 'sk-…  from platform.openai.com',
     defaultModel: 'gpt-6.1-terra',
     models: ['gpt-6.1-terra', 'gpt-6-luna', 'gpt-6.2-sol'],
@@ -58,6 +64,9 @@ export const PROVIDERS = {
 
   gemini: {
     label: 'Google Gemini',
+    short: 'Gemini',
+    blurb: 'From Google. Has a free tier, no card needed to start.',
+    keyUrl: 'https://aistudio.google.com/apikey',
     keyHint: 'AIza…  from aistudio.google.com',
     defaultModel: 'gemini-3.6-flash',
     models: ['gemini-3.6-flash', 'gemini-3.5-flash-lite'],
@@ -82,6 +91,9 @@ export const PROVIDERS = {
 
   openrouter: {
     label: 'OpenRouter (any model)',
+    short: 'OpenRouter',
+    blurb: 'One key for hundreds of models.',
+    keyUrl: 'https://openrouter.ai/keys',
     keyHint: 'sk-or-…  from openrouter.ai',
     defaultModel: 'anthropic/claude-opus-5-5',
     models: ['anthropic/claude-opus-5-5', 'google/gemini-3.6-flash', 'qwen/qwen3-vl-235b-a22b-instruct'],
@@ -92,6 +104,8 @@ export const PROVIDERS = {
 
   custom: {
     label: 'OpenAI-compatible (Ollama, LM Studio, vLLM)',
+    short: 'Local model',
+    blurb: 'Ollama, LM Studio or vLLM on your own network.',
     keyHint: 'optional',
     defaultModel: 'qwen2.5vl',
     models: ['qwen2.5vl', 'llava', 'gemma3'],
@@ -103,6 +117,8 @@ export const PROVIDERS = {
 
   proxy: {
     label: 'My own server (no key on the phone)',
+    short: 'My own server',
+    blurb: 'Your server holds the key. For teams and hosts.',
     keyHint: 'optional shared secret',
     defaultModel: '',
     models: [],

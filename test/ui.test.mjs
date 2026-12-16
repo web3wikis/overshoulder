@@ -21,6 +21,7 @@ test('demo walks through all four router steps on a phone-sized page', { skip: !
   Object.defineProperty(window, 'innerWidth', { value: 390 });
   Object.defineProperty(window, 'innerHeight', { value: 844 });
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function (v) { this.returnValue = v || ''; this.open = false; this.dispatchEvent(new window.Event('close')); };
   for (const k of ['window', 'document', 'navigator', 'localStorage', 'HTMLElement', 'Option', 'location']) {
     Object.defineProperty(globalThis, k, { value: window[k], configurable: true, writable: true });
   }
@@ -34,7 +35,23 @@ test('demo walks through all four router steps on a phone-sized page', { skip: !
   await sleep(10);
   assert.equal($('settings').open, true);
   assert.equal(app.dataset.phase, 'start');
-  $('settings').open = false;
+  assert.equal($('s-demo').hidden, false, 'offers the demo when there is no key');
+  // New people start on Gemini, with a link to get a key.
+  assert.equal(window.document.querySelector('input[name="s-provider"]:checked').value, 'gemini');
+  assert.match($('s-getkey').href, /aistudio\.google\.com/);
+  // Save with nothing filled in: explain, stay open, never loop.
+  $('s-save').click();
+  assert.equal($('settings').open, true);
+  assert.equal($('s-error').hidden, false);
+  // The developer server option without an address is caught the same way.
+  window.document.querySelector('input[name="s-provider"][value="proxy"]').click();
+  $('s-save').click();
+  assert.equal($('settings').open, true);
+  assert.match($('s-error').textContent, /address/);
+  // Close always works.
+  $('s-close').click();
+  assert.equal($('settings').open, false);
+  assert.equal(app.dataset.phase, 'start');
 
   $('btn-demo').click();
   await sleep(50);
