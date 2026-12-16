@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overshoulder: point your phone at any screen</title>
+<meta name="description" content="Point your phone at any screen, say what you want to do, and it shows you where to tap, one step at a time. Works with Claude, GPT, Gemini or a local model.">
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="docs/img/icon-180.png">
+<meta property="og:title" content="Overshoulder">
+<meta property="og:description" content="Point your phone at any screen. It shows you where to tap.">
+<meta property="og:image" content="docs/img/social-preview.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" data-phase="start">
+
+  <header class="top">
+    <div class="brand"><img src="icon.svg" alt="" width="28" height="28"><span>Overshoulder</span></div>
+    <span class="pill" id="demo-pill" hidden>Demo</span>
+    <button class="icon-btn" id="btn-settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </header>
+
+  <main class="stage" id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="frozen" id="frozen" hidden>
+      <img id="photo" alt="The photo you just took">
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <div class="aim" id="aim" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="countdown" id="countdown" hidden></div>
+    <div class="no-cam" id="no-cam" hidden>
+      <p>Camera not available here.</p>
+      <p class="muted">Tap the button below to take a photo of the screen instead.</p>
+    </div>
+  </main>
+
+  <section class="sheet start" id="sheet-start">
+    <h1>Point your phone at any screen.<br>I'll show you where to tap.</h1>
+    <label class="goal" for="goal">
+      <span class="sr">What do you want to do?</span>
+      <input id="goal" type="text" autocomplete="off" enterkeyhint="go" placeholder="What do you want to do?" maxlength="300">
+      <button class="icon-btn mic" id="btn-mic" type="button" aria-label="Say it instead" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg>
+      </button>
+    </label>
+    <div class="chips" id="chips">
+      <button type="button">Turn on subtitles</button>
+      <button type="button">Connect to the guest Wi-Fi</button>
+      <button type="button">Unsubscribe from this</button>
+      <button type="button">Print this page</button>
+    </div>
+    <button class="btn primary big" id="btn-start" type="button">Start</button>
+    <button class="btn ghost" id="btn-demo" type="button">Try the demo, no key needed</button>
+    <p class="fine">Your photos go only to the AI you choose in settings. Nothing is stored.</p>
+  </section>
+
+  <section class="sheet guide" id="sheet-guide" aria-live="polite">
+    <div class="goal-line"><span class="muted">Goal</span> <strong id="goal-text"></strong></div>
+    <div class="caution" id="caution" hidden></div>
+    <p class="instruction" id="instruction">Point at the screen, then tap the button.</p>
+    <p class="typing" id="typing" hidden></p>
+
+    <div class="row phase-live">
+      <button class="btn ghost small" id="btn-end" type="button">End</button>
+      <button class="shutter" id="btn-capture" type="button" aria-label="What do I tap?"><span>What do I tap?</span></button>
+      <button class="btn ghost small" id="btn-upload" type="button">Photo</button>
+    </div>
+    <div class="row phase-thinking">
+      <div class="dots" aria-label="Looking"><i></i><i></i><i></i></div>
+      <button class="btn ghost small" id="btn-cancel" type="button">Cancel</button>
+    </div>
+    <div class="row phase-answer">
+      <button class="btn ghost" id="btn-retry" type="button">Didn't work</button>
+      <button class="btn primary" id="btn-did" type="button">I did it</button>
+      <button class="icon-btn" id="btn-say" type="button" aria-label="Say it again">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Zm-2.5-9v2a7 7 0 0 1 0 14v2a9 9 0 0 0 0-18Z"/></svg>
+      </button>
+    </div>
+    <div class="row phase-retake">
+      <button class="btn ghost" id="btn-end2" type="button">End</button>
+      <button class="btn primary" id="btn-retake" type="button">Take another photo</button>
+    </div>
+    <div class="row phase-done">
+      <button class="btn primary big" id="btn-new" type="button">Something else</button>
+    </div>
+  </section>
+
+  <input id="file" type="file" accept="image/*" capture="environment" hidden>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2>Settings</h2>
+      <label>AI to use
+        <select id="s-provider"></select>
+      </label>
+      <label id="s-model-wrap">Model
+        <input id="s-model" list="s-models" autocomplete="off" spellcheck="false">
+        <datalist id="s-models"></datalist>
+      </label>
+      <label id="s-key-wrap">API key
+        <input id="s-key" type="password" autocomplete="off" spellcheck="false">
+        <small id="s-key-hint" class="muted"></small>
+      </label>
+      <label id="s-url-wrap">Server address
+        <input id="s-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://">
+      </label>
+      <label class="check"><input id="s-voice" type="checkbox" checked> Read each step aloud</label>
+      <details>
+        <summary>Advanced</summary>
+        <label>Box format
+          <select id="s-coords">
+            <option value="">Best for this AI</option>
+            <option value="pixel">Pixels</option>
+            <option value="norm1000">0 to 1000 (Gemini style)</option>
+          </select>
+        </label>
+      </details>
+      <p class="fine">Your key is saved only in this browser on this phone, and is sent only to the AI you picked. <a href="https://github.com/web3wikis/overshoulder#privacy" target="_blank" rel="noopener">Privacy</a></p>
+      <div class="row end">
+        <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn primary" id="s-save" value="save" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

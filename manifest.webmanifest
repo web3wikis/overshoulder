@@ -1,0 +1,16 @@
+{
+  "name": "Overshoulder",
+  "short_name": "Overshoulder",
+  "description": "Point your phone at any screen. It shows you where to tap.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "docs/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "docs/img/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
