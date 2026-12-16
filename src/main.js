@@ -6,7 +6,8 @@ import { nextStep } from './guide.js';
 import { overlaySVG } from './overlay.js';
 import { fileToBitmap } from './image.js';
 import { startCamera, stopCamera, grabFrame } from './camera.js';
-import { speak, stopSpeaking, canListen, listenOnce, primeSpeech, prepareClip } from './speech.js';
+import { speak, stopSpeaking, canListen, listenOnce, primeSpeech, prepareClip, setVoiceKind } from './speech.js';
+import { loadKokoro, kokoroReady, onKokoroStatus } from './kokoro.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -32,6 +33,9 @@ function loadSettings() {
   } catch { return { provider: 'gemini', voice: true }; }
 }
 function saveSettings() { localStorage.setItem(STORE, JSON.stringify(state.settings)); }
+const voiceKind = () => (state.settings.voiceKind === 'system' ? 'system' : 'kokoro');
+const wantsKokoro = () => state.settings.voice !== false && voiceKind() === 'kokoro';
+setVoiceKind(voiceKind());
 function provider() { return PROVIDERS[state.settings.provider] || PROVIDERS.anthropic; }
 function providerSettings() {
   const s = state.settings, p = provider();
@@ -83,6 +87,8 @@ function fillSettingsForm() {
   $('s-dev').open = DEV_AIS.includes(id);
   syncProviderFields();
   $('s-voice').checked = state.settings.voice !== false;
+  document.querySelector(`input[name="s-voicekind"][value="${voiceKind()}"]`).checked = true;
+  syncVoiceFields();
   $('s-coords').value = state.settings.coordMode || '';
 }
 function syncProviderFields() {
@@ -136,11 +142,39 @@ function saveSettingsForm() {
   state.settings.per = state.settings.per || {};
   state.settings.per[id] = { model: $('s-model').value.trim(), key, baseUrl: url };
   state.settings.voice = $('s-voice').checked;
+  state.settings.voiceKind = chosenVoice();
+  setVoiceKind(state.settings.voiceKind);
+  if (wantsKokoro()) loadKokoro();
   state.settings.coordMode = $('s-coords').value;
   saveSettings();
   closeSettings('save');
 }
 $('s-picks').addEventListener('change', syncProviderFields);
+
+// ---------- voice ----------
+const chosenVoice = () => document.querySelector('input[name="s-voicekind"]:checked')?.value || 'kokoro';
+function syncVoiceFields() {
+  $('s-voice-kind').hidden = !$('s-voice').checked;
+  $('s-voice-test').closest('.voice-test').hidden = !$('s-voice').checked;
+}
+$('s-voice').addEventListener('change', syncVoiceFields);
+const SAMPLE = 'Tap the gear icon at the top right. It looks like a little wheel.';
+onKokoroStatus((st) => {
+  const el = $('s-voice-status');
+  el.textContent = st.state === 'loading' ? `Downloading the natural voice… ${st.percent}%`
+    : st.state === 'ready' ? 'Natural voice ready'
+    : st.state === 'failed' ? 'The natural voice could not load here, so your phone\'s voice will be used.' : '';
+});
+$('s-voice-test').addEventListener('click', () => {
+  primeSpeech();
+  const kind = chosenVoice();
+  setVoiceKind(kind);
+  if (kind === 'kokoro' && !kokoroReady()) {
+    loadKokoro().then((tts) => { if (tts && chosenVoice() === 'kokoro') speak(SAMPLE); });
+  } else speak(SAMPLE);
+});
+$('settings').addEventListener('close', () => setVoiceKind(voiceKind()));
+window.addEventListener('overshoulder:kokoro-playing', () => { if ($('settings').open) $('s-voice-status').textContent = 'Playing the natural voice'; });
 $('s-forget').addEventListener('click', () => {
   const id = chosenAI();
   if (state.settings.per?.[id]) { delete state.settings.per[id].key; saveSettings(); }
@@ -191,6 +225,7 @@ async function begin() {
   const goal = $('goal').value.trim();
   if (!goal) { $('goal').focus(); toast('Type or say what you want to do'); return; }
   if (!isReady()) { openSettings(true); return; }
+  if (wantsKokoro()) loadKokoro();
   markSeen();
   state.demo = null;
   $('demo-pill').hidden = true;

@@ -120,7 +120,7 @@ Free plans have daily limits, and on some of them the provider may use what you 
 
 Adding another provider is one entry in [`src/providers.js`](src/providers.js).
 
-The demo's narration is recorded with [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0) by [`tools/make-voice.py`](tools/make-voice.py). Live steps use the most natural voice your phone has.
+Every spoken step uses [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0), an open voice model. The demo's narration is recorded with it by [`tools/make-voice.py`](tools/make-voice.py), and live steps run it on your phone through [kokoro-js](https://www.npmjs.com/package/kokoro-js) (vendored in `vendor/`). The model downloads once (about 90 MB) the first time you start, and your phone's own voice covers the first step while it does. Settings > Phone's own voice skips the download.
 
 ### Run the proxy (no key on the phone)
 

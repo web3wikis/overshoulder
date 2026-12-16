@@ -1,8 +1,8 @@
 // Caches the app shell so it opens fast and offline. Model calls are never cached.
-const CACHE = 'overshoulder-v5';
+const CACHE = 'overshoulder-v6';
 const SHELL = ['./', 'index.html', 'app.css', 'icon.svg', 'manifest.webmanifest',
   'src/main.js', 'src/guide.js', 'src/prompt.js', 'src/image.js', 'src/providers.js',
-  'src/overlay.js', 'src/camera.js', 'src/speech.js', 'vendor/qrcode.mjs'];
+  'src/overlay.js', 'src/camera.js', 'src/speech.js', 'src/kokoro.js', 'vendor/qrcode.mjs'];
 // Take over at once, so a new version reaches people on their next visit.
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) =>
