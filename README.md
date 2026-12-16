@@ -20,6 +20,8 @@ A web page on your phone. Nothing to install on the screen you're stuck on. Free
 
 <img src="docs/img/demo.gif" width="300" alt="Overshoulder walking through turning on a router's guest Wi-Fi: an arrow points at Guest Network, then the switch, then Save, then a green tick">
 
+<a href="https://x.com/web3wikis/status/2133300498895953930"><img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20demo%20video-on%20X-111111?style=for-the-badge&logo=x&logoColor=white" alt="Watch the demo video on X"></a>
+
 </div>
 
 <!-- DEMO VIDEO: drag the video onto the empty line below this one -->
