@@ -4,18 +4,20 @@
 
 # Overshoulder
 
-### Point your phone at any screen. It shows you where to tap.
+### The open-source Skydive for screens you can't install anything on.
 
-The techy friend looking over your shoulder, for the TV menu, the router page, the ATM, the work laptop and your parents' PC.<br>
-A web page on your phone. Nothing to install on the screen you're stuck on. Free with a Gemini key, or use Claude, GPT, Groq or a model on your own machine.
+OpenAI Skydive and every open-source clone this month run on the computer they control. Overshoulder runs on the phone in your hand.<br>
+Point it at a TV menu, a router page, a BIOS, an ATM or a locked work laptop, say what you want, and it draws an arrow on the exact button and says the step out loud.<br>
+**Plus an MCP server and CLI, so Claude Code, Cursor or Codex can finally see a screen they can't touch.** Free with Gemini, or Claude, GPT, Groq or a local model.
 
-[**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai) &nbsp;·&nbsp; [Privacy](#privacy)
+[**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [Give your agent eyes](#give-your-agent-eyes-mcp-cli-skill) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai)
 
 [![MIT license](https://img.shields.io/badge/license-MIT-ffd400?style=flat-square)](LICENSE)
 ![No install](https://img.shields.io/badge/install-none-2bd576?style=flat-square)
 ![Free to start](https://img.shields.io/badge/cost-free%20with%20Gemini-2bd576?style=flat-square)
 ![Any model](https://img.shields.io/badge/models-Gemini%20·%20Claude%20·%20GPT%20·%20Groq%20·%20local-8a93a3?style=flat-square)
 ![Voice](https://img.shields.io/badge/voice-Kokoro%20on%20device-8a93a3?style=flat-square)
+![MCP server](https://img.shields.io/badge/MCP-where__to__tap-7c5cff?style=flat-square)
 ![No build step](https://img.shields.io/badge/build-none-8a93a3?style=flat-square)
 
 <img src="docs/img/demo.gif" width="300" alt="Overshoulder walking through turning on a router's guest Wi-Fi: an arrow points at Guest Network, then the switch, then Save, then a green tick">
@@ -26,16 +28,29 @@ A web page on your phone. Nothing to install on the screen you're stuck on. Free
 
 <!-- DEMO VIDEO: drag the video onto the empty line below this one -->
 
+```bash
+# Give Claude Code eyes on any physical screen (free Gemini key from aistudio.google.com/apikey)
+claude mcp add overshoulder -e GEMINI_API_KEY=your-key -- npx -y github:web3wikis/overshoulder mcp
+
+# Or straight from the terminal
+npx -y github:web3wikis/overshoulder tv.jpg "turn on subtitles"
+# example output:
+# → Highlight "Subtitles" and press OK to switch it on.
+#   at x=412, y=377 (box 318, 352, 506, 402)
+#   arrow drawn on overshoulder-step.svg
+```
+
 
 ---
 
-Desktop AI agents like OpenAI's Skydive, [Freefall](https://github.com/walidboulanouar/freefall) and [Clicky](https://github.com/farzaa/clicky) are great when you can install software on the computer in front of you. Most of the screens that confuse people aren't like that:
+Desktop agents like OpenAI's Skydive, [Freefall](https://github.com/walidboulanouar/freefall), [OpenSky](https://github.com/saadkamal/opensky), [DeskDive](https://github.com/lymvista/DeskDive) and [Clicky](https://github.com/farzaa/clicky) are great when you can install software on the computer in front of you. Most of the screens that confuse people aren't like that:
 
 - the **smart TV** where the subtitles setting hides three menus deep
 - the **router page** at 192.168.0.1 that nobody has opened since it was set up
 - the **work laptop** you're not allowed to install anything on
 - the **ATM, ticket machine or self-checkout** in a language you don't read
 - **Mum's PC**, where she calls you because a pop-up appeared
+- the **BIOS, boot menu or headless box** your coding agent is trying to help you set up
 
 Overshoulder lives on the phone that's already in your hand. You point it at the screen, say what you want, and it freezes the frame and draws a big arrow on the exact thing to press, then reads the step out loud. Do it, tap **I did it**, and it looks again.
 
@@ -54,6 +69,48 @@ npx serve .        # or any static server; phones need HTTPS for the camera
 ```
 
 **Share it with family without giving them a key:** run the tiny proxy (below) and point their app at it.
+
+## Give your agent eyes (MCP, CLI, skill)
+
+Coding agents can drive a terminal and a browser, then get stuck the moment the fix is on a screen they can't reach: the router admin page, the BIOS, the TV on the Raspberry Pi, the printer panel, a kiosk. Overshoulder gives them one tool for that. The person sends a photo, the agent gets back the next action and the exact box to press.
+
+**MCP server** (Claude Code, Cursor, Codex, Windsurf, any MCP client):
+
+```bash
+claude mcp add overshoulder -e GEMINI_API_KEY=your-key -- npx -y github:web3wikis/overshoulder mcp
+```
+
+```json
+{ "mcpServers": { "overshoulder": { "command": "npx", "args": ["-y", "github:web3wikis/overshoulder", "mcp"], "env": { "GEMINI_API_KEY": "your-key" } } } }
+```
+
+One tool, `where_to_tap({ image, goal, history? })`, returns:
+
+```json
+{
+  "status": "step",
+  "instruction": "Highlight \"Subtitles\" and press OK to switch it on.",
+  "action": "press",
+  "label": "Subtitles",
+  "box": [318, 352, 506, 402],
+  "center": [412, 377],
+  "overlay_file": "/tmp/overshoulder-1766340000000.svg"
+}
+```
+
+**CLI:** `npx -y github:web3wikis/overshoulder <photo> "<goal>" [--json] [--out step.svg] [--provider gemini|anthropic|openai|groq|openrouter|custom]`. It writes an SVG of the photo with the arrow and spotlight drawn on, so you can send it straight back to the person.
+
+**Claude skill:** copy [`skills/overshoulder`](skills/overshoulder/SKILL.md) into `~/.claude/skills/` and Claude Code will reach for it whenever someone is stuck on a screen it can't control.
+
+**In your own code** (Node 20+, no dependencies):
+
+```js
+import { locate } from 'overshoulder/cli/core.mjs';
+const step = await locate({ image: 'router.jpg', goal: 'enable guest wifi' });
+// step.instruction, step.box (pixels of your photo), step.center, step.overlay (SVG)
+```
+
+Keys are read from `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or `CUSTOM_BASE_URL` for Ollama and LM Studio. Claude answers in pixels of the image it sees and gets scaled back; every other model answers in 0 to 1000 boxes. Either way the box lands on your photo.
 
 ## How it works
 
@@ -83,9 +140,10 @@ npx serve .        # or any static server; phones need HTTPS for the camera
 | 🗣️ **Talk or type** | Say your goal with the mic, hear every step read out in a natural Kokoro voice that runs on the phone. Answers come back in the language you asked in. |
 | 🔁 **Remembers the steps** | Every photo carries the steps so far, so "I did it" and "Didn't work" both move things forward. |
 | 🛡️ **Safety built in** | Never asks for passwords or PINs, reminds you to cover the keypad at an ATM, and stops with a warning when a screen looks like a scam. |
+| 🤖 **Agent-ready** | An MCP server, a CLI and a Claude skill, so any coding agent can guide a person through a screen it can't touch. |
 | 🔌 **Free or any model** | Free with Gemini, Groq or OpenRouter's free models. Or Claude, OpenAI, OpenRouter, or anything OpenAI-compatible such as Ollama and LM Studio. |
 | 🧪 **No-key demo** | Two built-in walkthroughs (router guest Wi-Fi, TV subtitles) so anyone can see it before setting anything up. |
-| 🪶 **Zero dependencies** | No framework, no build. About 1,200 lines you can read in one sitting. |
+| 🪶 **Zero dependencies** | No framework, no build. About 1,500 lines you can read in one sitting. |
 
 ## Use any AI
 
@@ -155,15 +213,16 @@ Overshoulder is built for people who are already a bit lost, so it's careful on 
 
 ## How it compares
 
-| | Overshoulder | Freefall · Clicky · Skydive |
+| | Overshoulder | Skydive and the desktop clones (Freefall, OpenSky, DeskDive, Clicky) |
 |---|---|---|
-| Runs on | Your phone, in the browser | The computer itself (macOS app) |
-| Works on TVs, routers, ATMs, kiosks, locked work laptops | ✅ | ❌ (needs an install on that machine) |
+| Runs on | Your phone, in the browser | The computer it controls |
+| Works on TVs, routers, BIOS, ATMs, kiosks, locked work laptops | ✅ | ❌ needs an install on that machine |
+| Install | None | Download and grant screen and input permissions |
 | Clicks for you | ❌ by design, you press | ✅ |
-| Install | None | Download and grant permissions |
-| Models | Any, including local | Varies |
+| Usable by another agent | ✅ MCP server and CLI | It is the agent |
+| Models | Gemini (free), Claude, GPT, Groq, OpenRouter, local | Varies |
 
-Different tools for different moments. If you can install on the machine and want it to click for you, use a desktop agent. If you can't, or the "screen" is a TV, use this.
+Different tools for different moments. If you can install on the machine and want it to click for you, use a desktop agent. If you can't, or the "screen" is a TV, use this. They also work together: a desktop agent can call `where_to_tap` for the screens next to it.
 
 ## FAQ
 
@@ -185,6 +244,8 @@ Different tools for different moments. If you can install on the machine and wan
 - [ ] **Hands-free mode:** say "next" instead of tapping, for when both hands are busy with a remote or a cable.
 - [ ] Live mode on fast connections, re-pointing as you move.
 - [ ] Share target, so you can send a screenshot from any app.
+- [ ] Phone pairing for agents: the agent sends a link, the person points their phone, the agent gets the photo without anyone saving a file.
+- [ ] Publish to npm, so it's `npx overshoulder`.
 - [ ] Translated interface.
 
 Ideas and votes welcome in [Issues](../../issues).
@@ -204,3 +265,5 @@ The sample photos and the README images are generated: `npm run assets` rebuilds
 ## License
 
 [MIT](LICENSE). Use it, fork it, ship it to your family.
+
+If it saved you a phone call, or a trip to your parents' house, a ⭐ helps the next person find it.

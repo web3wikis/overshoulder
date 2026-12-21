@@ -1,18 +1,50 @@
 {
   "name": "overshoulder",
-  "version": "0.1.0",
-  "description": "Point your phone at any screen. It shows you where to tap. A no-install web app that works with Claude, GPT, Gemini or a local model.",
+  "version": "0.2.0",
+  "description": "Open-source OpenAI Skydive alternative for screens you cannot install anything on. Point your phone (or any agent) at a TV, router, BIOS, ATM or locked laptop and get an arrow on the exact button. Web app, CLI and MCP server. Gemini, Claude, GPT, Groq or local.",
   "type": "module",
-  "private": true,
   "license": "MIT",
   "scripts": {
     "start": "node proxy/server.mjs",
     "test": "node --test test/*.test.mjs",
-    "assets": "sh tools/build-assets.sh"
+    "assets": "sh tools/build-assets.sh",
+    "mcp": "node cli/overshoulder.mjs mcp"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "jsdom": "^26.1.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "overshoulder": "cli/overshoulder.mjs"
+  },
+  "files": [
+    "cli",
+    "src",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "skydive",
+    "openai-skydive",
+    "computer-use",
+    "mcp",
+    "mcp-server",
+    "claude-code",
+    "agent-skills",
+    "vision",
+    "grounding",
+    "gemini",
+    "claude",
+    "ollama",
+    "accessibility",
+    "tech-support"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/web3wikis/overshoulder"
+  }
 }
