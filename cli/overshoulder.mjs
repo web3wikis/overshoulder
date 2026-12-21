@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // overshoulder <photo> "<goal>"   ->  the next step, and an SVG with the arrow drawn on.
-// overshoulder mcp                ->  run as an MCP server (Claude Code, Cursor, Codex, any MCP client).
+// overshoulder mcp                ->  run as an MCP server (Cursor, Codex, any MCP client).
 import { writeFile } from 'node:fs/promises';
 import { locate } from './core.mjs';
 

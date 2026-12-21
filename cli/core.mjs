@@ -93,8 +93,8 @@ export async function locate({ image, goal, history = [], note = '', provider, m
   const p = providers[id];
   const img = typeof image === 'object' && image.base64 ? image : await loadImage(String(image));
   const { width, height } = img;
-  // Claude answers in pixels of the image it sees, so ask in those and scale
-  // back. Everyone else answers in 0-1000 boxes of the whole photo.
+  // Anthropic's models answer in pixels of the image they see, so ask in those
+  // and scale back. Everyone else answers in 0-1000 boxes of the whole photo.
   const pixel = id === 'anthropic';
   const seen = pixel ? fitSize(width, height, p.limits) : { width, height };
   const coordMode = pixel ? 'pixel' : 'norm1000';

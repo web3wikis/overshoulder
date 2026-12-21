@@ -8,9 +8,9 @@
 
 OpenAI Skydive and every open-source clone this month run on the computer they control. Overshoulder runs on the phone in your hand.<br>
 Point it at a TV menu, a router page, a BIOS, an ATM or a locked work laptop, say what you want, and it draws an arrow on the exact button and says the step out loud.<br>
-**Plus an MCP server and CLI, so Claude Code, Cursor or Codex can finally see a screen they can't touch.** Free with Gemini, or Claude, GPT, Groq or a local model.
+**Plus an MCP server and CLI, so your coding agent can finally see a screen it can't touch.** Free with Gemini, or Claude, GPT, Groq or a local model.
 
-[**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [Give your agent eyes](#give-your-agent-eyes-mcp-cli-skill) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai)
+[**Try it on your phone →**](https://web3wikis.github.io/overshoulder/) &nbsp;·&nbsp; [Tapdive: talk, and your phone does it](https://github.com/web3wikis/tapdive) &nbsp;·&nbsp; [Give your agent eyes](#give-your-agent-eyes-mcp-cli-skill) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Use any AI](#use-any-ai)
 
 [![MIT license](https://img.shields.io/badge/license-MIT-ffd400?style=flat-square)](LICENSE)
 ![No install](https://img.shields.io/badge/install-none-2bd576?style=flat-square)
@@ -29,10 +29,8 @@ Point it at a TV menu, a router page, a BIOS, an ATM or a locked work laptop, sa
 <!-- DEMO VIDEO: drag the video onto the empty line below this one -->
 
 ```bash
-# Give Claude Code eyes on any physical screen (free Gemini key from aistudio.google.com/apikey)
-claude mcp add overshoulder -e GEMINI_API_KEY=your-key -- npx -y github:web3wikis/overshoulder mcp
-
-# Or straight from the terminal
+# Free Gemini key from aistudio.google.com/apikey
+export GEMINI_API_KEY=your-key
 npx -y github:web3wikis/overshoulder tv.jpg "turn on subtitles"
 # example output:
 # → Highlight "Subtitles" and press OK to switch it on.
@@ -74,11 +72,7 @@ npx serve .        # or any static server; phones need HTTPS for the camera
 
 Coding agents can drive a terminal and a browser, then get stuck the moment the fix is on a screen they can't reach: the router admin page, the BIOS, the TV on the Raspberry Pi, the printer panel, a kiosk. Overshoulder gives them one tool for that. The person sends a photo, the agent gets back the next action and the exact box to press.
 
-**MCP server** (Claude Code, Cursor, Codex, Windsurf, any MCP client):
-
-```bash
-claude mcp add overshoulder -e GEMINI_API_KEY=your-key -- npx -y github:web3wikis/overshoulder mcp
-```
+**MCP server** (Cursor, Codex, Windsurf, any MCP client):
 
 ```json
 { "mcpServers": { "overshoulder": { "command": "npx", "args": ["-y", "github:web3wikis/overshoulder", "mcp"], "env": { "GEMINI_API_KEY": "your-key" } } } }
@@ -100,7 +94,7 @@ One tool, `where_to_tap({ image, goal, history? })`, returns:
 
 **CLI:** `npx -y github:web3wikis/overshoulder <photo> "<goal>" [--json] [--out step.svg] [--provider gemini|anthropic|openai|groq|openrouter|custom]`. It writes an SVG of the photo with the arrow and spotlight drawn on, so you can send it straight back to the person.
 
-**Claude skill:** copy [`skills/overshoulder`](skills/overshoulder/SKILL.md) into `~/.claude/skills/` and Claude Code will reach for it whenever someone is stuck on a screen it can't control.
+**Agent skill:** copy [`skills/overshoulder`](skills/overshoulder/SKILL.md) into your agent's skills folder and it will reach for it whenever someone is stuck on a screen it can't control.
 
 **In your own code** (Node 20+, no dependencies):
 
@@ -110,7 +104,7 @@ const step = await locate({ image: 'router.jpg', goal: 'enable guest wifi' });
 // step.instruction, step.box (pixels of your photo), step.center, step.overlay (SVG)
 ```
 
-Keys are read from `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or `CUSTOM_BASE_URL` for Ollama and LM Studio. Claude answers in pixels of the image it sees and gets scaled back; every other model answers in 0 to 1000 boxes. Either way the box lands on your photo.
+Keys are read from `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or `CUSTOM_BASE_URL` for Ollama and LM Studio. Models that answer in pixels are sent the photo at the size they read it at and their box is scaled back; the rest answer in 0 to 1000 boxes. Either way the box lands on your photo.
 
 ## How it works
 
@@ -140,7 +134,7 @@ Keys are read from `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GRO
 | 🗣️ **Talk or type** | Say your goal with the mic, hear every step read out in a natural Kokoro voice that runs on the phone. Answers come back in the language you asked in. |
 | 🔁 **Remembers the steps** | Every photo carries the steps so far, so "I did it" and "Didn't work" both move things forward. |
 | 🛡️ **Safety built in** | Never asks for passwords or PINs, reminds you to cover the keypad at an ATM, and stops with a warning when a screen looks like a scam. |
-| 🤖 **Agent-ready** | An MCP server, a CLI and a Claude skill, so any coding agent can guide a person through a screen it can't touch. |
+| 🤖 **Agent-ready** | An MCP server, a CLI and an agent skill, so any coding agent can guide a person through a screen it can't touch. |
 | 🔌 **Free or any model** | Free with Gemini, Groq or OpenRouter's free models. Or Claude, OpenAI, OpenRouter, or anything OpenAI-compatible such as Ollama and LM Studio. |
 | 🧪 **No-key demo** | Two built-in walkthroughs (router guest Wi-Fi, TV subtitles) so anyone can see it before setting anything up. |
 | 🪶 **Zero dependencies** | No framework, no build. About 1,500 lines you can read in one sitting. |
@@ -221,6 +215,8 @@ Overshoulder is built for people who are already a bit lost, so it's careful on 
 | Clicks for you | ❌ by design, you press | ✅ |
 | Usable by another agent | ✅ MCP server and CLI | It is the agent |
 | Models | Gemini (free), Claude, GPT, Groq, OpenRouter, local | Varies |
+
+**Want an agent that drives your phone itself?** That's [Tapdive](https://github.com/web3wikis/tapdive), the sibling project: talk, and your Android phone does it.
 
 Different tools for different moments. If you can install on the machine and want it to click for you, use a desktop agent. If you can't, or the "screen" is a TV, use this. They also work together: a desktop agent can call `where_to_tap` for the screens next to it.
 

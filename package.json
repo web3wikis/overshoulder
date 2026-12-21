@@ -33,15 +33,15 @@
     "computer-use",
     "mcp",
     "mcp-server",
-    "claude-code",
     "agent-skills",
     "vision",
     "grounding",
     "gemini",
-    "claude",
     "ollama",
     "accessibility",
-    "tech-support"
+    "tech-support",
+    "phone",
+    "tapdive"
   ],
   "repository": {
     "type": "git",

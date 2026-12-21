@@ -32,8 +32,8 @@ You can't click on a TV, a BIOS screen or someone's locked work laptop. The pers
 
 ## As an MCP server
 
-```bash
-claude mcp add overshoulder -e GEMINI_API_KEY=your-key -- npx -y github:web3wikis/overshoulder mcp
+```json
+{ "mcpServers": { "overshoulder": { "command": "npx", "args": ["-y", "github:web3wikis/overshoulder", "mcp"], "env": { "GEMINI_API_KEY": "your-key" } } } }
 ```
 
 The tool is `where_to_tap({ image, goal, history? })`.
